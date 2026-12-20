@@ -599,7 +599,7 @@ aside.aside{top:1.25rem}
  .plot .halo,.plot .point{transition:r .18s ease,fill-opacity .18s ease}
  .barRow i{transition:box-shadow .2s}
 }
-</style></head>
+.rduo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;margin:1.1rem 0}.rduo .reason select{width:100%;min-width:0;max-width:100%}.rduo .entry{margin:0;min-width:0}.acepto{display:flex;gap:.76rem;align-items:flex-start;padding:1rem 0;border-top:1px solid var(--hair);font-size:.94rem;cursor:pointer}.acepto input[type=checkbox]{appearance:auto;flex:0 0 20px;width:20px;height:20px;min-height:20px;margin:.18rem 0;accent-color:#19201e}.modal .rnota{font-size:.87rem;color:#51564e;line-height:1.5}.rid{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:700;background:#f5f0e5;border-radius:5px;padding:.7rem}@media(max-width:560px){.rduo{grid-template-columns:1fr}}#reError{color:#922b21}</style></head>
 <body><header class="dark" id="head"></header><main id="root" tabindex="-1"></main><footer class="bottom wrap" id="foot"></footer><div class="status" id="status" role="status"></div>
 <dialog id="dialog" aria-labelledby="popTitle"><div class="modal" id="modal"></div></dialog><input id="picker" type="file" hidden accept=".json,application/json"><noscript>Active JavaScript para responder el cuestionario y calcular los resultados.</noscript>
 <script>
@@ -747,7 +747,7 @@ function makePDF(s){
   txt(x+7,677,bands[i],9.1,1,ev.level===i?white:dim);
   txt(x+7,694,levels[i][0],10.3,2,ev.level===i?gold:ink);
  }
- p(L,732,'Este informe refleja las respuestas declaradas por la empresa. La metodología interna de INGEBAM es preliminar y carece de validación estadística. El resultado es orientativo y no acredita una certificación ni una auditoría.',W,10.15,13.3);
+ p(L,732,'Este informe refleja las respuestas declaradas por la empresa. El resultado es orientativo y no acredita una certificación ni una auditoría.',W,10.15,13.3);
  finish();
  start(full?'Prioridades de mejora':'Revisión y prioridades preliminares','Acciones sugeridas');
  p(L,145,full?'Se priorizan hasta tres áreas con menos de 60 puntos y la pregunta de menor puntaje de cada una. Revise con el equipo el impacto, la urgencia y el esfuerzo antes de acordar las acciones.':'Primero resuelva las preguntas N/V registradas en las páginas siguientes. Estas acciones se basan únicamente en las áreas con cinco respuestas numéricas.',W,10.5,14);
@@ -852,10 +852,10 @@ function info(){
  '<h3>Índice de Madurez Digital Empresarial</h3><p>Las cinco respuestas de cada área suman entre 0 y 20. El resultado del área es esa suma multiplicada por 5. El aporte al índice es la suma dividida por 20 y multiplicada por el peso en puntos.</p><p>Por ejemplo, 12 de 20 en una dimensión de 15% aporta 9 puntos. Los ocho aportes forman el índice sobre 100. Si queda una pregunta sin verificar o con N/V, el índice global y el nivel quedan pendientes.</p>'+
  dims.map(d=>'<div class="split"><span>'+d.name+'</span><b>'+d.weight+'%</b></div>').join('')+
  '<h3>Niveles de madurez</h3>'+levels.map(([name],i)=>'<div class="split"><span>'+bands[i]+'</span><b>'+name+'</b></div>').join('')+
- '<p>Se muestran hasta tres áreas completas con menos de 60 puntos, de menor a mayor resultado. En cada una se propone una acción para la práctica con menor puntaje. En caso de empate, se respeta el orden de las preguntas.</p><p>El IMDE es una autoevaluación orientativa de INGEBAM. La metodología es preliminar y aún no tiene validación estadística. No equivale a una certificación ni a una auditoría.</p><div class="actions">'+btn('hide','Entendido','button')+'</div>');
+ '<p>Se muestran hasta tres áreas completas con menos de 60 puntos, de menor a mayor resultado. En cada una se propone una acción para la práctica con menor puntaje. En caso de empate, se respeta el orden de las preguntas.</p><p>El IMDE es una autoevaluación orientativa de INGEBAM. No equivale a una certificación ni a una auditoría.</p><div class="actions">'+btn('hide','Entendido','button')+'</div>');
 }
 function privacy(){
- dialog('Privacidad y uso de datos','<p>El cálculo ocurre en este dispositivo. El cuestionario no envía sus respuestas, notas ni resultados a INGEBAM ni a terceros.</p><p>Los datos de la empresa son opcionales. Evite ingresar contraseñas, RUT, cifras financieras privadas o información de otras personas.</p><p>El avance permanece en memoria hasta que cierre o recargue esta página. Si desea retomarlo, guarde el archivo de avance y vuelva a abrirlo desde el inicio. Ese archivo y el informe contienen datos legibles. Conserve ambos en un lugar privado.</p><p>Solo comparta resultados con autorización de la empresa. El test es gratuito y no requiere aceptar comunicaciones comerciales.</p><p>Consultas sobre sus datos<br><strong>ingebam.spa@gmail.com</strong></p><div class="actions">'+btn('hide','Cerrar','button')+'</div>');
+ dialog('Privacidad y uso de datos','<p>El cálculo se realiza en su dispositivo. Puede descargar el informe sin enviar datos. Si autoriza el envío, INGEBAM SpA guardará en Google Drive sus respuestas, los motivos de N/V, la fecha, el rubro y la comuna seleccionados para analizar su madurez digital y elaborar recomendaciones. Las notas y el plan de acción quedan en su dispositivo.</p><p>Los registros son confidenciales y su acceso está restringido al personal autorizado. Solo si solicita asesoría y propuestas comerciales se guardarán por separado la empresa, el nombre y el correo o teléfono que indique. Puede retirar su autorización escribiendo a INGEBAM con su folio.</p><p>Los datos de la empresa son opcionales. Evite ingresar contraseñas, RUT, cifras financieras privadas o información de otras personas.</p><p>El avance permanece en memoria hasta que cierre o recargue esta página. Si desea retomarlo, guarde el archivo de avance y vuelva a abrirlo desde el inicio. Ese archivo y el informe contienen datos legibles. Conserve ambos en un lugar privado.</p><p>Solo comparta resultados con autorización de la empresa. El test es gratuito y no requiere aceptar comunicaciones comerciales.</p><p>Consultas sobre sus datos<br><strong>ingebam.spa@gmail.com</strong></p><div class="actions">'+btn('hide','Cerrar','button')+'</div>');
 }
 const marks=[
  '<circle cx="12" cy="12" r="9.2"/><path d="M3 12h18M12 3c-5 4-5 14 0 18 5-4 5-14 0-18Z"/>',
@@ -958,12 +958,12 @@ function welcome(){
  '<p class="bajada">Descubra qué funciona en sus ventas, finanzas y operaciones. Identifique hasta tres mejoras digitales para su empresa.</p>'+
  '<div class="ficha"><span>'+ic('grid')+'40 preguntas</span><span>'+ic('clock')+'15 a 25 min</span><span>'+ic('file')+'Informe PDF</span></div>'+
  '<div class="actions ctaTest">'+btn('start',active?'Continuar test ('+u.answered+'/40)':'Comenzar test','button gold')+btn('sample','Ver informe de ejemplo','link muestra')+(active?btn('load','Abrir otro avance','link muestra'):'')+'</div>'+
- '<div class="sigTest">'+ic('lock')+'<span>Gratis y sin registro. Sus respuestas se quedan en este dispositivo.</span></div></div>'+
+ '<div class="sigTest">'+ic('lock')+'<span>Gratis y sin registro. Usted decide si comparte sus respuestas.</span></div></div>'+
  '<figure class="radar"><div class="chartHead"><strong>Perfil de ejemplo</strong><div class="viewSwitch" role="group" aria-label="Vista del diagnóstico"><button type="button" data-cmd="chart:radar" aria-pressed="true">Radar</button><button type="button" data-cmd="chart:bars" aria-pressed="false">Barras</button></div></div>'+
  '<div class="plot" id="plot">'+grafico(ej)+'<div class="bars" id="bars" hidden>'+ej.rows.map(r=>'<div class="barRow">'+r.d.name+'<span aria-hidden="true"><i style="width:'+r.score+'%"></i></span><b>'+r.score+'</b></div>').join('')+'</div></div>'+
  '<figcaption class="chartFoot">Comercio ficticio · Temuco <strong>IMDE '+fmt(ej.value)+' / 100</strong></figcaption></figure></div></div>'+
  '<section class="guarantees" aria-label="Acerca del diagnóstico"><div class="wrap">'+
- '<article>'+ic('lock')+'<div><h3>Usted controla sus datos</h3><p>El test no envía sus respuestas a INGEBAM. Guarde el avance antes de cerrar la página.</p>'+btn('privacy','Revisar privacidad')+'</div></article>'+
+ '<article>'+ic('lock')+'<div><h3>Usted controla sus datos</h3><p>Solo enviamos el diagnóstico si lo autoriza al finalizar. Guarde el avance antes de cerrar la página.</p>'+btn('privacy','Revisar privacidad')+'</div></article>'+
  '<article>'+ic('grid')+'<div><h3>Cálculo transparente</h3><p>El índice combina ocho áreas con distintos pesos. Puede consultar cómo se obtiene el puntaje.</p>'+btn('info','Ver metodología')+'</div></article>'+
  '<article>'+ic('file')+'<div><h3>Un plan para su empresa</h3><p>Descargue su informe y asigne una meta, un responsable y una fecha a cada mejora.</p>'+btn('sample','Explorar informe de ejemplo')+'</div></article></div></section>'+
  '<section class="wrap alcance" id="scope"><div><div class="lema daytime"><span></span>Metodología IMDE</div><h2 tabindex="-1" id="tituloAlcance">Ocho dimensiones <br>de su empresa</h2><p>Cada área reúne cinco preguntas. Seleccione una dimensión para ver un ejemplo, la evidencia que puede revisar y un indicador de mejora.</p>'+btn('info','Cómo se calcula el índice','link underlink')+'</div>'+
@@ -971,7 +971,7 @@ function welcome(){
  '<section class="reglas"><div class="wrap alcance"><div><div class="lema daytime"><span></span>Antes de comenzar</div><h2>Preguntas frecuentes</h2></div><div class="dudas">'+
  '<details><summary>¿Qué recibirá al terminar?</summary><p>Un informe con su índice sobre 100, el resultado de cada dimensión y hasta tres prioridades. Podrá fijar una meta, un responsable y una fecha de revisión para cada acción.</p>'+btn('sample','Revisar un informe ficticio','link underlink')+'</details>'+
  '<details><summary>¿Qué pasa si no puede verificar una respuesta?</summary><p>Elija N/V e indique el motivo. El índice global quedará pendiente y verá los resultados de las áreas completas. Puede guardar su avance y retomarlo cuando tenga la evidencia.</p></details>'+
- '<details><summary>¿Quién tendrá acceso a sus respuestas?</summary><p>Sus respuestas quedan en este dispositivo. El test no envía información a INGEBAM. Si comparte el PDF o el avance, envíelos únicamente a quienes autorice.</p>'+btn('privacy','Revisar privacidad','link underlink')+'</details>'+
+ '<details><summary>¿Quién tendrá acceso a sus respuestas?</summary><p>Usted decide. Si elige «Compartir con INGEBAM» al finalizar, podrá autorizar el envío de sus respuestas. Recibir asesoría y propuestas comerciales es opcional.</p>'+btn('privacy','Revisar privacidad','link underlink')+'</details>'+
  '<details><summary>¿El resultado es una certificación?</summary><p>Es una autoevaluación orientativa. INGEBAM diseñó el Índice de Madurez Digital Empresarial para priorizar mejoras.</p></details></div></div></section>';
  bindRadar($('plot'));
  moveTop();
@@ -1046,19 +1046,19 @@ function results(){
   const id=u.missing[0].id;section(Math.floor(id/5),id);jump(id,true);flash('Quedan '+u.missing.length+' respuestas por completar.');return;
  }
  view='result';hasReport=true;pageTop();const pend=u.value===null;
- main.innerHTML='<div class="wrap results"><div class="split"><div class="title"><div class="eyebrow">Índice de Madurez Digital Empresarial</div><h1>Resultados del test</h1><div class="sub metaForm" id="org"></div></div><div class="actions">'+btn('identity','Datos de empresa','button outline','edit')+btn('pdf','Descargar informe','button','file')+'</div></div>'+
+ main.innerHTML='<div class="wrap results"><div class="split"><div class="title"><div class="eyebrow">Índice de Madurez Digital Empresarial</div><h1>Resultados del test</h1><div class="sub metaForm" id="org"></div></div><div class="actions">'+btn('enviar','Compartir con INGEBAM','button gold')+btn('identity','Datos de empresa','button outline','edit')+btn('pdf','Descargar informe','button','file')+'</div></div>'+
  '<div class="reportlead"><section class="dark bigscore"><div class="eyebrow">IMDE global</div>'+(pend?'<h2>Pendiente de verificación</h2><p>Se necesita una respuesta numérica en cada pregunta para determinar el nivel. Las áreas completas conservan su resultado.</p>':'<div class="display numscore">'+fmt(u.value)+' <small>/ 100</small></div><h2>'+levels[u.level][0]+'</h2><p>'+levels[u.level][1]+'</p>')+'<div class="count">'+u.numeric+' de 40 respuestas numéricas</div>'+btn('calculo','Ver cómo se calcula','link vercalculo')+'</section>'+
  '<section class="bars"><div class="eyebrow">Puntaje por dimensión &nbsp; / &nbsp; 100</div>'+u.rows.map(r=>'<div class="bar '+(r.n<5?'warning':'')+'"><span>'+r.d.name+'</span><div class="track"><div class="fill" style="width:'+(r.score||0)+'%"></div></div><b>'+(r.n<5?'N/V':r.score)+'</b></div>').join('')+'</section></div>'+
  '<div class="irPlan">'+btn('planahora',pend?'Ver orientación preliminar':'Ver prioridades de mejora','link underlink')+'</div>'+panelInterpretacion(u)+
  (pend?'<section class="pendingbox"><h2>Preguntas por verificar</h2><p>Seleccione una pregunta para volver a revisarla.</p>'+u.pending.map(q=>btn('question:'+q.id,pad(q.id+1)+' · '+dims[Math.floor(q.id/5)].name+' · '+esc(s.reasons[q.id]))).join('')+'</section>':'')+
  '<h2 id="prioridades" tabindex="-1" class="sectionttl">'+(pend?'Orientación preliminar':'Prioridades de mejora')+'</h2><div class="recos">'+(u.issues.length?'<p class="sub">Se muestran hasta tres áreas completas por debajo de 60 puntos. Las acciones parten de la pregunta con menor resultado de cada área.</p>'+u.issues.map(roadmap).join(''):'<p>'+(u.numeric<5?'Complete una dimensión para obtener una primera orientación.':u.rows.every(d=>d.n<5)?'Falta verificar al menos una respuesta en cada dimensión.':'Ninguna de las áreas completas quedó por debajo de 60 puntos. Revise las prácticas más débiles y programe una nueva evaluación con evidencias comparables.')+'</p>')+'</div>'+
- '<details class="answers"><summary>Revisar las 40 respuestas</summary>'+u.rows.map(r=>'<section><h3>'+r.d.name+'</h3>'+r.d.items.map(it=>'<div class="ansrow"><span>'+pad(it.id+1)+' · '+it.q+'</span><b>'+(s.a[it.id]==='NV'?'N/V':s.a[it.id])+'</b></div>').join('')+(s.notes[r.j]?'<p>'+esc(s.notes[r.j])+'</p>':'')+btn('dim:'+r.j,'Editar esta dimensión','link','edit')+'</section>').join('')+'</details><p class="disclaimer">Esta autoevaluación es orientativa. Aplique el mismo cuestionario con evidencias comparables para medir avances. El método es orientativo y aún no cuenta con validación estadística externa.</p><div class="actions">'+btn('pdf','Descargar informe PDF','button','file')+btn('save','Guardar avance','button outline','save')+btn('dim:0','Editar respuestas')+'</div><p class="smallnote">El informe y el archivo de avance se descargan en este dispositivo. Conserve una copia si desea volver a revisar sus resultados.</p>'+lineaConsulta()+'</div>';
+ '<details class="answers"><summary>Revisar las 40 respuestas</summary>'+u.rows.map(r=>'<section><h3>'+r.d.name+'</h3>'+r.d.items.map(it=>'<div class="ansrow"><span>'+pad(it.id+1)+' · '+it.q+'</span><b>'+(s.a[it.id]==='NV'?'N/V':s.a[it.id])+'</b></div>').join('')+(s.notes[r.j]?'<p>'+esc(s.notes[r.j])+'</p>':'')+btn('dim:'+r.j,'Editar esta dimensión','link','edit')+'</section>').join('')+'</details><p class="disclaimer">Esta autoevaluación es orientativa. Aplique el mismo cuestionario con evidencias comparables para medir avances. </p><div class="actions">'+btn('pdf','Descargar informe PDF','button','file')+btn('save','Guardar avance','button outline','save')+btn('dim:0','Editar respuestas')+'</div><p class="smallnote">El informe y el archivo de avance se descargan en este dispositivo. Conserve una copia si desea volver a revisar sus resultados.</p>'+lineaConsulta()+'</div>';
  org();moveTop();
 }
 function org(){$('org').textContent=[s.company,s.area,s.city,prettyDate(s.date)].filter(Boolean).join(' · ')}
 function identification(){
  const field=(key,label,len)=>'<label class="entry">'+label+'<input id="o'+key+'" type="text" maxlength="'+len+'" value="'+esc(s[key])+'"></label>';
- dialog('Datos de empresa','<p>Opcional. Estos datos solo se incluirán en su copia del informe y en el archivo de avance. Puede dejar los campos en blanco.</p><form id="identity">'+field('company','Empresa o razón social',60)+field('area','Rubro',45)+field('city','Comuna',40)+'<div class="actions">'+btn('hide','Cancelar')+'<button class="button" type="submit">Aplicar al informe</button></div></form>');
+ dialog('Datos de empresa','<p>Opcional. Se incluirán en su informe y avance. Antes de compartirlos con INGEBAM podrá revisarlos. Puede dejar los campos en blanco.</p><form id="identity">'+field('company','Empresa o razón social',60)+field('area','Rubro',45)+field('city','Comuna',40)+'<div class="actions">'+btn('hide','Cancelar')+'<button class="button" type="submit">Aplicar al informe</button></div></form>');
  $('identity').onsubmit=e=>{e.preventDefault();for(const key of ['company','area','city'])s[key]=$('o'+key).value.trim();dirty=true;org();dlg.close()};
 }
 function download(name,blob){
@@ -1074,7 +1074,7 @@ $('picker').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
   if(f.size>110000)throw Error();const loaded=readData(JSON.parse(await f.text()));
-  s=loaded;active=true;dirty=false;hasReport=false;
+  limpiarRegistro();s=loaded;active=true;dirty=false;hasReport=false;
   if(evaluate(s).missing.length===0)results();else section(s.section);
   flash('Avance recuperado en este dispositivo.');
  }catch(err){dialog('Archivo no válido','<p>Seleccione el archivo .json que descargó desde «Guardar avance». Sus respuestas actuales se mantienen.</p><div class="actions">'+btn('hide','Cerrar','button')+'</div>')}
@@ -1103,7 +1103,7 @@ document.addEventListener('click',e=>{
  case 'load':if(active){confirmReset(true);break}else $('picker').click();break;
  case 'pick':dlg.close();$('picker').click();break;
  case 'reset':confirmReset();break;
- case 'fresh':s=blank();dirty=false;hasReport=false;active=false;dlg.close();welcome();break;
+ case 'fresh':limpiarRegistro();s=blank();dirty=false;hasReport=false;active=false;dlg.close();welcome();break;
  case 'home':welcome();break; case 'planahora':$('prioridades').focus({preventScroll:true});$('prioridades').scrollIntoView({block:'start'});break;
  case 'dim':section(+arg);break;
  case 'question':section(Math.floor(+arg/5),+arg);break;
@@ -1111,6 +1111,7 @@ document.addEventListener('click',e=>{
  case 'back':s.section===0?welcome():section(s.section-1);break;
  case 'results':results();break;
  case 'identity':identification();break;
+ case 'enviar':prepararRegistro();break;
  case 'pdf':download('INGEBAM_Informe_IMDE_'+s.date+'.pdf',new Blob([makePDF(s)],{type:'application/pdf'}));flash('Informe preparado. Para continuar editando más tarde, guarde también el avance.');break;
  }
 });
@@ -1129,6 +1130,94 @@ main.addEventListener('input',e=>{
  const t=e.target;if(t.dataset.note!==undefined){s.notes[t.dataset.note]=t.value;dirty=true}
  if(t.dataset.plan!==undefined){s.plans[t.dataset.plan][t.dataset.key]=t.value;dirty=true}
 });
+const INDUSTRIAS=["Agropecuario y forestal","Alimentos y bebidas","Comercio","Construcción","Educación","Industria","Salud","Servicios","Tecnología","Transporte y logística","Turismo y gastronomía","Otro","Sin informar"];
+const COMUNAS=["Angol","Carahue","Cholchol","Collipulli","Cunco","Curacautín","Curarrehue","Ercilla","Freire","Galvarino","Gorbea","Lautaro","Loncoche","Lonquimay","Los Sauces","Lumaco","Melipeuco","Nueva Imperial","Padre Las Casas","Perquenco","Pitrufquén","Pucón","Purén","Renaico","Saavedra","Temuco","Teodoro Schmidt","Toltén","Traiguén","Victoria","Vilcún","Villarrica","Otra comuna","Sin informar"];
+const VERSION_AVISO='IMDE-WEB-1';
+const PERMISO_DATOS='Autorizo a INGEBAM SpA a almacenar mis respuestas en Google Drive y analizarlas para identificar brechas de madurez digital y elaborar recomendaciones personalizadas.';
+const PERMISO_CONTACTO='Deseo que INGEBAM SpA me contacte para ofrecerme asesoría y propuestas de servicios.';
+function asegurar(ok,info){if(!ok)throw Error(info)}
+function textoSeguro(v,len){
+ asegurar(typeof v==='string'&&v.length<=len&&!/[\x00-\x1f\x7f\u2028\u2029]/.test(v),'Revise la extensión y los saltos de línea.');
+ const x=v.normalize('NFKC').trim();
+ asegurar(x.length<=len&&!/^[=+@'\-]/.test(x),'Revise los caracteres al inicio del nombre o correo.');
+ return x;
+}
+function armarRegistros(p,utc){
+ asegurar(p&&p.aviso===VERSION_AVISO&&p.guardar===true&&typeof p.contactar==='boolean','Se requiere autorización para registrar este diagnóstico.');
+ asegurar(typeof p.id==='string'&&/^IM-[0-9a-f]{24}$/.test(p.id),'Folio no válido.');
+ asegurar(INDUSTRIAS.includes(p.rubro)&&COMUNAS.includes(p.comuna),'Elija una categoría de las listas.');
+ asegurar(typeof p.fecha==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(p.fecha)&&Number.isFinite(Date.parse(p.fecha))&&new Date(p.fecha).toISOString().slice(0,10)===p.fecha,'Revise la fecha del diagnóstico.');
+ asegurar(Array.isArray(p.opciones)&&p.opciones.length===40&&Array.isArray(p.motivos)&&p.motivos.length===40,'Se requieren las 40 respuestas.');
+ const estado={a:p.opciones,reasons:p.motivos};
+ for(let i=0;i<40;i++)asegurar((valid(estado.a[i])||estado.a[i]==='NV')&&has(estado,i)&&(estado.a[i]==='NV'||estado.reasons[i]===''),'Revise la respuesta '+(i+1)+'.');
+ const e=evaluate(estado),nombre=e.level<0?'Pendiente':levels[e.level][0],si=p.contactar?'Sí':'No';
+ let identidad=['','','',''];
+ if(p.contactar){
+   const empresa=textoSeguro(p.empresa,60),persona=textoSeguro(p.persona,60),correo=textoSeguro(p.correo,100);
+   asegurar(typeof p.telefono==='string'&&/^(?:\+?[\d ()-]{7,24})?$/.test(p.telefono),'Revise su teléfono.');
+   const tel=p.telefono.replace(/\D/g,'');
+   asegurar(empresa&&persona,'Para solicitar contacto indique empresa y nombre.');
+   asegurar(correo||tel,'Indique correo o teléfono.');
+   asegurar(!correo||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo),'Revise su dirección de correo.');
+   asegurar(!tel||/^\d{7,15}$/.test(tel),'El número debe tener entre 7 y 15 dígitos.');
+   identidad=[empresa,persona,correo,tel];
+ }
+ const prioridades=[0,1,2].map(j=>e.issues[j]?e.issues[j].d.name:'');
+ const servicios=[0,1,2].map(j=>e.issues[j]?e.issues[j].d.route:'');
+ const respuestas=p.opciones.map((a,i)=>a==='NV'?'NV'+(why.indexOf(p.motivos[i])+1):a);
+ const fecha=Math.round(Date.parse(p.fecha)/86400000)+25569;
+ const analisis=[p.id,fecha,p.rubro,p.comuna,e.numeric,40-e.numeric,e.value===null?'':e.value,nombre,...e.rows.map(r=>r.score===null?'':r.score),...prioridades,...servicios,si,p.contactar?'Por revisar':'','','','IMDE-1',utc,'Sí',...respuestas];
+ const privado=[p.id,utc,VERSION_AVISO,'Sí',si,...identidad,''];
+ asegurar(analisis.length===69&&privado.length===10,'Estructura no válida.');
+ return {analisis,privado};
+}
+let folioActual=null,procesando=false;
+dlg.addEventListener('cancel',ev=>{if(procesando)ev.preventDefault()});
+function limpiarRegistro(){folioActual=null;procesando=false}
+function nuevoFolio(){let bytes=crypto.getRandomValues(new Uint8Array(12));return 'IM-'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('')}
+function indicio(){return JSON.stringify([s.date,s.a,s.reasons])}
+function prepararRegistro(){
+ if(procesando)return;
+ const misma=folioActual&&folioActual.clave===indicio();
+ if(misma&&folioActual.listo){recibo();return}
+
+ if(!misma)folioActual={id:nuevoFolio(),clave:indicio()};
+ const lista=(id,label,items,prev)=>'<label class="reason" style="margin:0;min-width:0">'+label+'<select id="'+id+'">'+['Sin informar',...items.filter(x=>x!=='Sin informar')].map(v=>'<option '+(prev.trim().toLowerCase()===v.toLowerCase()?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
+ const caja=(id,label,l,t='text',val='')=>'<label class="entry">'+label+'<input type="'+t+'" maxlength="'+l+'" id="'+id+'" value="'+esc(val)+'"></label>';
+ dialog('Compartir diagnóstico con INGEBAM','<p>Puede descargar el informe sin registrarse. Para el análisis se usarán la fecha, las respuestas, los motivos de N/V y las categorías elegidas. Las notas y el plan de acción quedan en su dispositivo.</p>'+
+ '<form id="registro" autocomplete="off"><div class="rduo">'+lista('rubroBI','Rubro',INDUSTRIAS,s.area)+lista('comunaBI','Comuna',COMUNAS,s.city)+'</div>'+
+ '<label class="acepto"><input type="checkbox" required id="permisoRegistro"><span>'+PERMISO_DATOS+'</span></label>'+
+ '<label class="acepto"><input type="checkbox" id="permisoContacto"><span>'+PERMISO_CONTACTO+' <b>Opcional.</b></span></label>'+
+ '<div id="detalleContacto" hidden><p>Indique un correo o teléfono. Los datos de contacto se guardan en una planilla privada aparte.</p><div class="rduo">'+caja('rcEmpresa','Empresa',60,'text',s.company)+caja('rcPersona','Nombre de contacto',60)+caja('rcEmail','Correo electrónico',100,'email')+caja('rcTelefono','Teléfono',24,'tel')+'</div></div>'+
+ '<p class="rnota">Puede retirar su autorización escribiendo a ingebam.spa@gmail.com con su folio. Solo comparta datos con permiso de la empresa.</p>'+
+ '<div class="error" role="alert" id="reError"></div><div class="actions">'+btn('hide','Cancelar')+'<button type="submit" class="button" id="confirmar">Enviar a INGEBAM</button></div></form>');
+ const contactar=$('permisoContacto');
+ contactar.onchange=()=>{$('detalleContacto').hidden=!contactar.checked;for(let z of $('detalleContacto').querySelectorAll('input'))z.disabled=!contactar.checked;};
+ contactar.onchange();
+ $('registro').onsubmit=ev=>{
+ ev.preventDefault();if(procesando)return;
+ try{
+ const c=contactar.checked;
+ const p={id:folioActual.id,aviso:VERSION_AVISO,fecha:s.date,guardar:$('permisoRegistro').checked,contactar:c,comuna:$('comunaBI').value,rubro:$('rubroBI').value,opciones:s.a.slice(),motivos:s.reasons.slice()};
+ if(c)Object.assign(p,{empresa:$('rcEmpresa').value,persona:$('rcPersona').value,correo:$('rcEmail').value.trim(),telefono:$('rcTelefono').value.trim()});
+ armarRegistros(p,new Date().toISOString());
+
+ const registro=folioActual;
+ procesando=true;
+ const b=$('confirmar');b.disabled=true;b.textContent='Guardando…';
+ $('registro').querySelectorAll('input,select').forEach(t=>t.disabled=true);dlg.querySelectorAll('button').forEach(t=>t.disabled=true);
+ const errorRegistro=()=>{procesando=false;b.textContent='Reintentar';dlg.querySelectorAll('button,input,select').forEach(t=>t.disabled=false);contactar.onchange();$('reError').textContent='No se pudo confirmar el guardado. Reintente sin cerrar esta ventana o consulte a INGEBAM con el folio '+registro.id+'.'};
+ fetch('https://script.google.com/macros/s/AKfycbxsS3FXd5M0v40CLNmcEUAaWr7m4XZmuyhdRkX-Bb_0ckQJFNoYEGZ2aDNc-NpsG0nadQ/exec',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(p),signal:globalThis.AbortSignal?.timeout?.(45000)}).then(resp=>resp.json()).then(r=>{
+ if(!r||r.id!==registro.id||r.ok!==true){errorRegistro();return}
+ procesando=false;registro.listo=true;recibo();
+ }).catch(errorRegistro);
+ }catch(e){procesando=false;$('reError').textContent=e.message}
+ };
+}
+function recibo(){
+ dialog('Diagnóstico registrado','<p>INGEBAM recibió la evaluación. Guarde el folio para consultas o para retirar su autorización.</p><p class="rid">'+esc(folioActual.id)+'</p><div class="actions">'+btn('hide','Volver al informe','button')+'</div>');
+}
+
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}});
 welcome();
 
