@@ -517,7 +517,7 @@ const $ = id => document.getElementById(id);
 const fields = ['orgType','razonSocial','rut','fantasia','sector','numSocios','respondentName','respondentRole','email','evalDate'];
 const storageKey = 'ingebam-diagnostico-digital-pro-v1';
 const fresh = () => ({step:1, answers:{}, notes:{}, meta:{orgType:'individual', evalDate:new Date().toLocaleDateString('sv-SE')}});
-let state = fresh(), barChartInstance = null, radarCleanup = null, currentView = 'intro';
+let state = fresh(), barChartInstance = null, radarCleanup = null, currentView = 'intro', demoBackup = null;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showToast(message) {
   const el = $('toastBox'); el.textContent = message;
@@ -585,6 +585,9 @@ function stopRadar() {
 }
 function goToView(view) {
   if (!['intro','survey','results'].includes(view)) return;
+  if (demoBackup && view !== 'results') {
+    state=demoBackup; demoBackup=null; hydrateMetaInputs();
+  }
   if (view === 'survey' && (!$('orgForm').checkValidity() || !validRut($('rut').value))) {
     view = 'intro'; showToast('Completa los datos y revisa el RUT antes de abrir la encuesta.');
   }
@@ -597,7 +600,7 @@ function goToView(view) {
 function clearLocalData() {
   if (!confirm('¿Borrar todos los datos y respuestas guardados en este navegador?')) return;
   try { localStorage.removeItem(storageKey); } catch {}
-  state=fresh(); hydrateMetaInputs(); goToView('intro');
+  demoBackup=null; state=fresh(); hydrateMetaInputs(); goToView('intro');
   $('saveIndicator').textContent='Listo'; showToast('Datos locales borrados.');
 }
 function startSurvey() {
@@ -639,11 +642,11 @@ function resetSurvey() {
   state.answers = {}; state.notes = {}; state.step = 1; saveState(); renderStep(); showToast('Respuestas reiniciadas.');
 }
 function loadDemoAndGoResults() {
-  if (Object.keys(state.answers).length && !confirm('La demo reemplazará las respuestas actuales. ¿Continuar?')) return;
+  if (!demoBackup) demoBackup=state;
   state = fresh(); state.meta.razonSocial = 'Organización de prueba';
   state.meta.sector = 'Comercio y servicios';
   QUESTIONS.forEach(([n]) => { state.answers[n] = [2,3,2,4,3,2,4,1][(n-1)%8]; });
-  hydrateMetaInputs(); saveState(); goToView('results');
+  goToView('results'); showToast('Informe de ejemplo. Tus respuestas guardadas se conservan.');
 }
 function computeResults() {
   const dimResults = DIMENSIONS.map(d => {
