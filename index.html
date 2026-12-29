@@ -527,8 +527,8 @@ ul { padding-left: 0; list-style: none }
               <h3 id="radarTitle">Radar de madurez digital</h3>
             </div>
             <div class="radar-switch no-print" role="group" aria-label="Vista del radar">
-              <button type="button" id="radarMode2D" aria-pressed="true">2D</button>
-              <button type="button" id="radarMode3D" aria-pressed="false">3D</button>
+              <button type="button" id="radarMode2D" aria-pressed="false">2D</button>
+              <button type="button" id="radarMode3D" aria-pressed="true">3D</button>
             </div>
           </div>
           <div class="radar-body">
@@ -759,7 +759,7 @@ function exportCSV() {
 }
 window.addEventListener('DOMContentLoaded',()=>{loadState();hydrateMetaInputs();updateProgress();});
 
-let radarView = '2D';
+let radarView = '3D';
 function renderBars(dims) {
   $('barChartCanvas').classList.add('hidden');
   const el=$('barFallback'); el.classList.remove('hidden');
@@ -772,6 +772,8 @@ function renderRadar(dims) {
   const values=dims.map(d=>d.max>0?Math.max(0,Math.min(100,Number(d.pct)||0)):null);
   let angle=0, spinning=false, dragging=false, lastX=0, frame=0, lastTime=0;
   let pinned=-1, hovered=-1, printView=null;
+  const defaultLight=[-.55,-.55], lightPos=[...defaultLight], lightTarget=[...defaultLight];
+  let lightFrame=0;
   const TAU=Math.PI*2, N=dims.length;
   const point=(i,r,y=0)=>{const a=i*TAU/N;return [Math.sin(a)*r,y,-Math.cos(a)*r];};
   const project=([x,y,z])=>{
@@ -792,43 +794,77 @@ function renderRadar(dims) {
   const origin=[0,0,0];
   function draw() {
     const active=hovered>=0?hovered:pinned, is3=radarView==='3D';
-    let html='<defs><linearGradient id="radarSurface" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5eead4" stop-opacity=".66"/><stop offset="1" stop-color="#0d9488" stop-opacity=".28"/></linearGradient><linearGradient id="radarEdge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#99f6e4"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>';
+    const [lx,lz]=lightPos;
+    const spotX=330+lx*180, spotY=165+lz*95;
+    const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+    const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+    const rotatePoint=([x,y,z])=>[x*Math.cos(angle)-z*Math.sin(angle),y,x*Math.sin(angle)+z*Math.cos(angle)];
+    const light=unit([lx*.85,1.35,lz*.85]), view=unit([0,.82,.59]);
+    const half=unit(light.map((v,i)=>v+view[i]));
+    function shade(a,b,c,side=false){
+      let n=unit(cross(sub(rotatePoint(b),rotatePoint(a)),sub(rotatePoint(c),rotatePoint(a))));
+      if(side){
+        const mid=rotatePoint([(a[0]+b[0]+c[0])/3,0,(a[2]+b[2]+c[2])/3]);
+        if(n[0]*mid[0]+n[2]*mid[2]<0)n=n.map(v=>-v);
+      } else if(n[1]<0)n=n.map(v=>-v);
+      const diffuse=Math.max(0,dot(n,light)), spec=Math.pow(Math.max(0,dot(n,half)),28);
+      const dark=side?[5,64,73]:[8,104,105], bright=side?[27,153,148]:[75,219,194];
+      return 'rgb('+dark.map((v,i)=>Math.round(Math.min(255,v+(bright[i]-v)*diffuse+65*spec))).join(',')+')';
+    }
+    let html='<defs>'+
+      '<radialGradient id="radarBackdrop" gradientUnits="userSpaceOnUse" cx="'+spotX+'" cy="'+spotY+'" r="460"><stop stop-color="#254b5b"/><stop offset=".48" stop-color="#153446"/><stop offset="1" stop-color="#0a1b2b"/></radialGradient>'+
+      '<linearGradient id="radarSurface" gradientUnits="userSpaceOnUse" x1="'+(spotX-100)+'" y1="'+(spotY-75)+'" x2="'+(spotX+240)+'" y2="'+(spotY+250)+'"><stop stop-color="#a7f3d0" stop-opacity=".86"/><stop offset=".34" stop-color="#2dd4bf" stop-opacity=".68"/><stop offset="1" stop-color="#087f83" stop-opacity=".48"/></linearGradient>'+
+      '<linearGradient id="radarEdge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d1fae5"/><stop offset=".52" stop-color="#5eead4"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>'+
+      '<radialGradient id="radarPool"><stop stop-color="#5eead4" stop-opacity=".15"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient>'+
+      '<pattern id="radarGrain" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 6L6 0M4 8L8 4" stroke="#d1fae5" stroke-width=".55" opacity=".32"/></pattern>'+
+      '<filter id="radarShadow" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>'+
+      '</defs><rect width="660" height="420" fill="url(#radarBackdrop)"/>';
+    if(is3)html+='<ellipse cx="330" cy="252" rx="235" ry="126" fill="url(#radarPool)"/>';
     for(let k=1;k<=5;k++){
       const ring=Array.from({length:N},(_,i)=>point(i,k/5));
       html+=poly(ring,grid+(k===5?' stroke-opacity=".8"':' stroke-opacity=".43" stroke-dasharray="3 4"'));
     }
-    for(let i=0;i<N;i++) html+=line(origin,point(i,1),grid+' stroke-opacity=".43"');
-    if(!is3){
-      for(let k=1;k<=5;k++){
-        const [,y]=project(point(0,k/5));
-        html+=text(339,y+4,String(k*20),'radar-tick','start');
-      }
-    } else {
-      for(let k=1;k<=5;k++){
-        const [x,y]=project(point(3,k/5));
-        html+=text(x-7,y+4,String(k*20),'radar-tick','end');
-      }
+    for(let i=0;i<N;i++)html+=line(origin,point(i,1),grid+' stroke-opacity=".43"');
+    for(let k=1;k<=5;k++){
+      if(!is3){const [,y]=project(point(0,k/5));html+=text(339,y+4,String(k*20),'radar-tick','start');}
+      else {const [x,y]=project(point(3,k/5));html+=text(x-7,y+4,String(k*20),'radar-tick','end');}
     }
     const floor=values.map((v,i)=>v===null?null:point(i,v/100));
     const peaks=values.map((v,i)=>v===null?null:point(i,v/100,is3?v/100*.22:0));
     const complete=values.every(v=>v!==null);
-    if(is3 && complete){
+    if(complete&&is3){
+      const wx=lx*Math.cos(angle)+lz*Math.sin(angle), wz=-lx*Math.sin(angle)+lz*Math.cos(angle);
+      const shadow=peaks.map(p=>[p[0]-wx*.63*p[1],0,p[2]-wz*.63*p[1]]);
+      html+=poly(shadow,'fill="#020b13" fill-opacity=".65" filter="url(#radarShadow)"');
       html+=poly(floor,'fill="#2dd4bf" fill-opacity=".08" stroke="#5eead4" stroke-opacity=".5" stroke-dasharray="4 4"');
-      const faces=peaks.map((p,i)=>({i,z:(p[0]*Math.sin(angle)+p[2]*Math.cos(angle))})).sort((a,b)=>a.z-b.z);
+      const faces=peaks.map((p,i)=>({i,z:rotatePoint(p)[2]})).sort((a,b)=>a.z-b.z);
+      for(const {i} of faces){
+        const j=(i+1)%N, color=shade(floor[i],floor[j],peaks[j],true);
+        html+=poly([floor[i],floor[j],peaks[j],peaks[i]],'fill="'+color+'" stroke="#62e1cb" stroke-opacity=".28" stroke-width="1"');
+      }
+      const center=[0,values.reduce((s,v)=>s+v,0)/N/100*.22,0];
+      html+=poly(peaks,'fill="url(#radarSurface)"');
       for(const {i} of faces){
         const j=(i+1)%N;
-        html+=poly([floor[i],floor[j],peaks[j],peaks[i]],'fill="#0d9488" fill-opacity=".35" stroke="#2dd4bf" stroke-opacity=".25" stroke-width="1"');
+        html+=poly([center,peaks[i],peaks[j]],'fill="'+shade(center,peaks[i],peaks[j])+'" fill-opacity=".32"');
       }
+    } else if(complete){
+      html+=poly(peaks,'fill="#061c25" fill-opacity=".32" transform="translate(0 4)" filter="url(#radarShadow)"');
+      html+=poly(peaks,'fill="url(#radarSurface)"');
     }
-    if(complete) html+=poly(peaks,'fill="url(#radarSurface)" stroke="url(#radarEdge)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"');
-    else for(let i=0;i<N;i++){
+    if(complete){
+      html+=poly(peaks,'fill="url(#radarGrain)" fill-opacity=".28" pointer-events="none"');
+      html+=poly(peaks,'fill="none" stroke="url(#radarEdge)" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"');
+    } else for(let i=0;i<N;i++){
       const j=(i+1)%N;
-      if(peaks[i]&&peaks[j]) html+=line(peaks[i],peaks[j],'stroke="#5eead4" stroke-width="3" stroke-linecap="round"');
+      if(peaks[i]&&peaks[j])html+=line(peaks[i],peaks[j],'stroke="#5eead4" stroke-width="3" stroke-linecap="round"');
     }
     for(let i=0;i<N;i++){
       if(peaks[i]){
-        if(is3) html+=line(floor[i],peaks[i],'stroke="#5eead4" stroke-opacity=".6" stroke-dasharray="3 3"');
-        html+='<g data-axis="'+i+'" class="radar-svg-axis">'+circle(peaks[i],active===i?11:8,'fill="#2dd4bf" fill-opacity=".22"')+
+        if(is3)html+=line(floor[i],peaks[i],'stroke="#5eead4" stroke-opacity=".6" stroke-dasharray="3 3"');
+        html+='<g data-axis="'+i+'" class="radar-svg-axis">'+circle(peaks[i],active===i?12:8,'fill="#2dd4bf" fill-opacity=".22"')+
           circle(peaks[i],active===i?6:4.5,'fill="#ccfbf1" stroke="#0f766e" stroke-width="2"')+'</g>';
       }
       const [x,y]=project(point(i,is3?1.19:1.23));
@@ -837,12 +873,10 @@ function renderRadar(dims) {
       if(is3){
         html+='<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="13" fill="'+(active===i?'#0f766e':'#18394b')+'" stroke="#5eead4" stroke-width="1.3"/>'+
           text(x,y+5,String(i+1),'radar-axis-value');
-      } else {
-        html+=text(x,y-3,dims[i].short,'radar-axis-label')+text(x,y+17,label,'radar-axis-value');
-      }
+      } else html+=text(x,y-3,dims[i].short,'radar-axis-label')+text(x,y+17,label,'radar-axis-value');
       html+='</g>';
     }
-    if(values.every(v=>v===null)) html+=text(330,214,'Sin respuestas numéricas','radar-axis-label');
+    if(values.every(v=>v===null))html+=text(330,214,'Sin respuestas numéricas','radar-axis-label');
     svg.innerHTML=html;
   }
   function updateLegend(){
@@ -867,14 +901,29 @@ function renderRadar(dims) {
   function tick(time){
     if(!spinning)return;
     if(!lastTime)lastTime=time;
-    angle+=Math.min(time-lastTime,50)*.00025;lastTime=time;draw();
+    if(time-lastTime>=32){
+      angle+=Math.min(time-lastTime,65)*.00025;lastTime=time;draw();
+    }
     frame=requestAnimationFrame(tick);
+  }
+  function moveLight(x,y){
+    lightTarget[0]=Math.max(-1,Math.min(1,x));lightTarget[1]=Math.max(-1,Math.min(1,y));
+    if(lightFrame)return;
+    const step=()=>{
+      lightFrame=0;
+      for(let i=0;i<2;i++)lightPos[i]+=(lightTarget[i]-lightPos[i])*.22;
+      const moving=Math.max(...lightPos.map((v,i)=>Math.abs(v-lightTarget[i])))>.005;
+      if(!moving){lightPos[0]=lightTarget[0];lightPos[1]=lightTarget[1];}
+      if(!spinning)draw();
+      if(moving)lightFrame=requestAnimationFrame(step);
+    };
+    lightFrame=requestAnimationFrame(step);
   }
   function setMode(mode){
     stop();radarView=mode;hovered=-1;angle=0;
     b2.setAttribute('aria-pressed',String(mode==='2D'));b3.setAttribute('aria-pressed',String(mode==='3D'));
     tools.classList.toggle('hidden',mode!=='3D');plot.classList.toggle('is-3d',mode==='3D');
-    help.textContent=mode==='3D'?'Arrastra para girar. Usa las flechas del teclado para ajustar la vista.':'Escala de 0 a 100 %. Selecciona una dimensión para destacarla.';
+    help.textContent=mode==='3D'?'Mueve el cursor para iluminar. Arrastra para girar o usa las flechas del teclado.':'Escala de 0 a 100 %. Mueve el cursor para iluminar y selecciona una dimensión.';
     draw();updateLegend();
   }
   const on2=()=>setMode('2D'),on3=()=>setMode('3D');
@@ -882,7 +931,7 @@ function renderRadar(dims) {
     if(spinning){stop();return;}
     spinning=true;rotate.textContent='Pausar';rotate.setAttribute('aria-pressed','true');frame=requestAnimationFrame(tick);
   };
-  const onReset=()=>{stop();angle=0;draw();};
+  const onReset=()=>{stop();angle=0;moveLight(...defaultLight);draw();};
   const axisOf=(el,attr)=>{const a=el&&el.closest?el.closest('['+attr+']'):null;return a?Number(a.getAttribute(attr)):-1;};
   const legendClick=e=>{const i=axisOf(e.target,'data-radar-axis');if(i>=0)select(i,true);};
   const legendOver=e=>{const i=axisOf(e.target,'data-radar-axis');if(i!==hovered)select(i);};
@@ -895,10 +944,15 @@ function renderRadar(dims) {
     if(plot.setPointerCapture)plot.setPointerCapture(e.pointerId);
   };
   const plotMove=e=>{
+    if(e.pointerType!=='touch'){
+      const r=plot.getBoundingClientRect();
+      if(r.width&&r.height)moveLight((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1);
+    }
     if(dragging){angle+=(e.clientX-lastX)*.009;lastX=e.clientX;draw();return;}
     const i=axisOf(e.target,'data-axis');if(i!==hovered)select(i);
   };
   const plotUp=()=>{dragging=false;plot.classList.remove('is-dragging');};
+  const plotLeave=()=>{leave();if(!dragging)moveLight(...defaultLight);};
   const plotClick=e=>{const i=axisOf(e.target,'data-axis');if(i>=0&&!dragging)select(i,true);};
   const key=e=>{
     if(!['ArrowLeft','ArrowRight','Escape'].includes(e.key))return;
@@ -916,18 +970,18 @@ function renderRadar(dims) {
   legend.addEventListener('pointerleave',leave);legend.addEventListener('focusin',focusLegend);legend.addEventListener('focusout',blurLegend);
   plot.addEventListener('pointerdown',plotDown);plot.addEventListener('pointermove',plotMove);
   plot.addEventListener('pointerup',plotUp);plot.addEventListener('pointercancel',plotUp);
-  plot.addEventListener('pointerleave',leave);plot.addEventListener('click',plotClick);plot.addEventListener('keydown',key);
+  plot.addEventListener('pointerleave',plotLeave);plot.addEventListener('click',plotClick);plot.addEventListener('keydown',key);
   window.addEventListener('beforeprint',beforePrint);window.addEventListener('afterprint',afterPrint);
   setMode(radarView);
   radarCleanup=()=>{
-    stop();
+    stop();if(lightFrame)cancelAnimationFrame(lightFrame);
     b2.removeEventListener('click',on2);b3.removeEventListener('click',on3);
     rotate.removeEventListener('click',onRotate);reset.removeEventListener('click',onReset);
     legend.removeEventListener('click',legendClick);legend.removeEventListener('pointerover',legendOver);
     legend.removeEventListener('pointerleave',leave);legend.removeEventListener('focusin',focusLegend);legend.removeEventListener('focusout',blurLegend);
     plot.removeEventListener('pointerdown',plotDown);plot.removeEventListener('pointermove',plotMove);
     plot.removeEventListener('pointerup',plotUp);plot.removeEventListener('pointercancel',plotUp);
-    plot.removeEventListener('pointerleave',leave);plot.removeEventListener('click',plotClick);plot.removeEventListener('keydown',key);
+    plot.removeEventListener('pointerleave',plotLeave);plot.removeEventListener('click',plotClick);plot.removeEventListener('keydown',key);
     window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);
   };
 }
